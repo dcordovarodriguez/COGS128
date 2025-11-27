@@ -1,0 +1,297 @@
+ import React, { useState, useEffect } from 'react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { Upload, TrendingUp } from 'lucide-react';
+
+const GunDeathsLineGraph = () => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  // Sample data structure that matches the CDC format
+  const sampleData = [
+    { year: 2012, month: 1, intent: 'Suicide', police: 0, sex: 'M', age: 45, race: 'White', place: 'Home', education: 'HS/GED' },
+    { year: 2012, month: 2, intent: 'Homicide', police: 0, sex: 'M', age: 23, race: 'Black', place: 'Street', education: 'Some college' },
+    { year: 2012, month: 3, intent: 'Suicide', police: 0, sex: 'F', age: 34, race: 'White', place: 'Home', education: 'BA+' },
+    { year: 2012, month: 4, intent: 'Accidental', police: 0, sex: 'M', age: 19, race: 'Hispanic', place: 'Home', education: 'HS/GED' },
+    { year: 2012, month: 5, intent: 'Homicide', police: 0, sex: 'M', age: 28, race: 'Black', place: 'Street', education: 'Less than HS' },
+    { year: 2012, month: 6, intent: 'Suicide', police: 0, sex: 'M', age: 52, race: 'White', place: 'Home', education: 'BA+' },
+    { year: 2012, month: 7, intent: 'Homicide', police: 0, sex: 'M', age: 21, race: 'Hispanic', place: 'Street', education: 'HS/GED' },
+    { year: 2012, month: 8, intent: 'Suicide', police: 0, sex: 'M', age: 45, race: 'White', place: 'Home', education: 'Some college' },
+    { year: 2012, month: 9, intent: 'Homicide', police: 0, sex: 'F', age: 25, race: 'Asian/Pacific Islander', place: 'Home', education: 'BA+' },
+    { year: 2012, month: 10, intent: 'Homicide', police: 0, sex: 'M', age: 21, race: 'Black', place: 'Street', education: 'Less than HS' },
+    { year: 2012, month: 11, intent: 'Suicide', police: 0, sex: 'M', age: 50, race: 'White', place: 'Home', education: 'HS/GED' },
+    { year: 2012, month: 12, intent: 'Homicide', police: 0, sex: 'M', age: 26, race: 'Black', place: 'Street', education: 'Some college' },
+    { year: 2013, month: 1, intent: 'Suicide', police: 0, sex: 'F', age: 38, race: 'White', place: 'Home', education: 'BA+' },
+    { year: 2013, month: 2, intent: 'Homicide', police: 0, sex: 'M', age: 22, race: 'White', place: 'Home', education: 'Less than HS' },
+    { year: 2013, month: 3, intent: 'Homicide', police: 0, sex: 'M', age: 29, race: 'Hispanic', place: 'Street', education: 'HS/GED' },
+    { year: 2013, month: 4, intent: 'Suicide', police: 0, sex: 'M', age: 55, race: 'White', place: 'Home', education: 'Some college' },
+    { year: 2013, month: 5, intent: 'Homicide', police: 0, sex: 'M', age: 24, race: 'Black', place: 'Street', education: 'HS/GED' },
+    { year: 2013, month: 6, intent: 'Suicide', police: 0, sex: 'M', age: 47, race: 'White', place: 'Home', education: 'BA+' },
+    { year: 2013, month: 7, intent: 'Homicide', police: 0, sex: 'M', age: 20, race: 'Black', place: 'Street', education: 'Less than HS' },
+    { year: 2013, month: 8, intent: 'Suicide', police: 0, sex: 'F', age: 42, race: 'White', place: 'Home', education: 'Some college' },
+    { year: 2013, month: 9, intent: 'Homicide', police: 0, sex: 'M', age: 27, race: 'Hispanic', place: 'Street', education: 'HS/GED' },
+    { year: 2013, month: 10, intent: 'Suicide', police: 0, sex: 'M', age: 60, race: 'White', place: 'Home', education: 'BA+' },
+    { year: 2013, month: 11, intent: 'Homicide', police: 0, sex: 'M', age: 23, race: 'Black', place: 'Street', education: 'Some college' },
+    { year: 2013, month: 12, intent: 'Suicide', police: 0, sex: 'M', age: 48, race: 'White', place: 'Home', education: 'HS/GED' },
+    { year: 2014, month: 1, intent: 'Homicide', police: 0, sex: 'M', age: 25, race: 'Black', place: 'Street', education: 'Less than HS' },
+    { year: 2014, month: 2, intent: 'Suicide', police: 0, sex: 'M', age: 51, race: 'White', place: 'Home', education: 'BA+' },
+    { year: 2014, month: 3, intent: 'Homicide', police: 0, sex: 'M', age: 21, race: 'Hispanic', place: 'Street', education: 'HS/GED' },
+    { year: 2014, month: 4, intent: 'Suicide', police: 0, sex: 'F', age: 44, race: 'White', place: 'Home', education: 'Some college' },
+    { year: 2014, month: 5, intent: 'Homicide', police: 0, sex: 'M', age: 26, race: 'Black', place: 'Street', education: 'Some college' },
+    { year: 2014, month: 6, intent: 'Suicide', police: 0, sex: 'M', age: 53, race: 'White', place: 'Home', education: 'BA+' },
+    { year: 2014, month: 7, intent: 'Homicide', police: 0, sex: 'M', age: 24, race: 'Hispanic', place: 'Street', education: 'HS/GED' },
+    { year: 2014, month: 8, intent: 'Suicide', police: 0, sex: 'M', age: 46, race: 'White', place: 'Home', education: 'Some college' },
+    { year: 2014, month: 9, intent: 'Homicide', police: 0, sex: 'M', age: 22, race: 'Black', place: 'Street', education: 'Less than HS' },
+    { year: 2014, month: 10, intent: 'Suicide', police: 0, sex: 'F', age: 39, race: 'White', place: 'Home', education: 'BA+' },
+    { year: 2014, month: 11, intent: 'Homicide', police: 0, sex: 'M', age: 28, race: 'Black', place: 'Street', education: 'HS/GED' },
+    { year: 2014, month: 12, intent: 'Suicide', police: 0, sex: 'M', age: 49, race: 'White', place: 'Home', education: 'Some college' },
+  ];
+
+  useEffect(() => {
+    processData(sampleData);
+  }, []);
+
+  const processData = (rawData) => {
+    // Calculate deaths by age (grouping all ages 0-100)
+    const ageDeaths = {};
+    for (let i = 0; i <= 100; i++) {
+      ageDeaths[i] = 0;
+    }
+
+    // Calculate deaths by intent (Suicide vs Homicide) per year
+    const intentByYear = {};
+
+    rawData.forEach(row => {
+      const age = parseInt(row.age);
+      if (!isNaN(age) && age >= 0 && age <= 100) {
+        ageDeaths[age]++;
+      }
+
+      if (row.intent === 'Suicide' || row.intent === 'Homicide') {
+        const year = row.year;
+        if (!intentByYear[year]) {
+          intentByYear[year] = { year, Suicide: 0, Homicide: 0 };
+        }
+        intentByYear[year][row.intent]++;
+      }
+    });
+
+    // Convert age deaths to array format
+    const ageData = Object.keys(ageDeaths)
+      .map(age => ({
+        age: parseInt(age),
+        deaths: ageDeaths[age]
+      }))
+      .filter(item => item.deaths > 0);
+
+    // Convert intent by year to array format
+    const intentData = Object.values(intentByYear).sort((a, b) => a.year - b.year);
+
+    setData({
+      ageData,
+      intentData,
+      totalDeaths: rawData.length,
+      suicideTotal: rawData.filter(r => r.intent === 'Suicide').length,
+      homicideTotal: rawData.filter(r => r.intent === 'Homicide').length,
+      mostCommonAge: ageData.reduce((max, item) => item.deaths > max.deaths ? item : max, { age: 0, deaths: 0 }).age
+    });
+  };
+
+  const handleFileUpload = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    setLoading(true);
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+      try {
+        const text = e.target.result;
+        const lines = text.split('\n');
+        const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+        
+        const parsedData = lines.slice(1)
+          .filter(line => line.trim())
+          .map(line => {
+            const values = line.split(',').map(v => v.trim().replace(/"/g, ''));
+            const obj = {};
+            headers.forEach((header, i) => {
+              obj[header] = values[i];
+            });
+            if (obj.year) obj.year = parseInt(obj.year);
+            if (obj.month) obj.month = parseInt(obj.month);
+            if (obj.age) obj.age = parseInt(obj.age);
+            if (obj.police) obj.police = parseInt(obj.police);
+            return obj;
+          });
+
+        processData(parsedData);
+        setLoading(false);
+      } catch (error) {
+        console.error('Error parsing CSV:', error);
+        alert('Error parsing file. Please ensure it matches the CDC data format.');
+        setLoading(false);
+      }
+    };
+
+    reader.readAsText(file);
+  };
+
+  if (!data) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-gray-50">
+        <div className="animate-pulse text-xl text-gray-600">Loading visualization...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="bg-white rounded-xl shadow-lg p-8 mb-6">
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">Gun Deaths: Age vs Intent Analysis</h1>
+          <p className="text-gray-600 mb-4">CDC Multiple Cause of Death Data</p>
+          
+          <div className="flex items-center gap-4">
+            <label className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg cursor-pointer hover:bg-blue-700 transition">
+              <Upload size={20} />
+              <span>Upload CSV Data</span>
+              <input type="file" accept=".csv" onChange={handleFileUpload} className="hidden" />
+            </label>
+            <div className="text-sm text-gray-600">
+              Currently showing: <span className="font-semibold">{data.totalDeaths.toLocaleString()} deaths</span>
+              {data.totalDeaths === 36 && <span className="ml-2 text-blue-600">(Sample data)</span>}
+            </div>
+          </div>
+        </div>
+
+        {/* Key Metrics */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="flex items-center gap-3 mb-2">
+              <TrendingUp className="text-blue-600" size={24} />
+              <h3 className="text-sm font-medium text-gray-600">Total Deaths</h3>
+            </div>
+            <p className="text-3xl font-bold text-gray-900">{data.totalDeaths.toLocaleString()}</p>
+          </div>
+          
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-6 h-6 bg-red-600 rounded"></div>
+              <h3 className="text-sm font-medium text-gray-600">Suicides</h3>
+            </div>
+            <p className="text-3xl font-bold text-gray-900">{data.suicideTotal.toLocaleString()}</p>
+            <p className="text-sm text-gray-600">{((data.suicideTotal / data.totalDeaths) * 100).toFixed(1)}% of total</p>
+          </div>
+          
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-6 h-6 bg-orange-600 rounded"></div>
+              <h3 className="text-sm font-medium text-gray-600">Homicides</h3>
+            </div>
+            <p className="text-3xl font-bold text-gray-900">{data.homicideTotal.toLocaleString()}</p>
+            <p className="text-sm text-gray-600">{((data.homicideTotal / data.totalDeaths) * 100).toFixed(1)}% of total</p>
+          </div>
+          
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-6 h-6 bg-green-600 rounded"></div>
+              <h3 className="text-sm font-medium text-gray-600">Most Common Age</h3>
+            </div>
+            <p className="text-3xl font-bold text-gray-900">{data.mostCommonAge}</p>
+            <p className="text-sm text-gray-600">years old</p>
+          </div>
+        </div>
+
+        {/* Line Graphs */}
+        <div className="space-y-6">
+          {/* Deaths by Age */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">Deaths by Age</h2>
+            <p className="text-gray-600 mb-6">Distribution showing which ages experience the most gun deaths</p>
+            <ResponsiveContainer width="100%" height={400}>
+              <LineChart data={data.ageData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <XAxis 
+                  dataKey="age" 
+                  label={{ value: 'Age (years)', position: 'insideBottom', offset: -5 }}
+                  stroke="#6b7280"
+                />
+                <YAxis 
+                  label={{ value: 'Number of Deaths', angle: -90, position: 'insideLeft' }}
+                  stroke="#6b7280"
+                />
+                <Tooltip 
+                  contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px' }}
+                  formatter={(value) => [`${value} deaths`, 'Count']}
+                  labelFormatter={(label) => `Age: ${label}`}
+                />
+                <Legend />
+                <Line 
+                  type="monotone" 
+                  dataKey="deaths" 
+                  stroke="#10b981" 
+                  strokeWidth={3}
+                  dot={{ fill: '#10b981', r: 2 }}
+                  activeDot={{ r: 6 }}
+                  name="Deaths by Age"
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Suicide vs Homicide Over Time */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">Suicide vs Homicide Over Time</h2>
+            <p className="text-gray-600 mb-6">Comparison of suicide and homicide deaths by year</p>
+            <ResponsiveContainer width="100%" height={400}>
+              <LineChart data={data.intentData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <XAxis 
+                  dataKey="year" 
+                  label={{ value: 'Year', position: 'insideBottom', offset: -5 }}
+                  stroke="#6b7280"
+                />
+                <YAxis 
+                  label={{ value: 'Number of Deaths', angle: -90, position: 'insideLeft' }}
+                  stroke="#6b7280"
+                />
+                <Tooltip 
+                  contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px' }}
+                />
+                <Legend />
+                <Line 
+                  type="monotone" 
+                  dataKey="Suicide" 
+                  stroke="#dc2626" 
+                  strokeWidth={3}
+                  dot={{ fill: '#dc2626', r: 4 }}
+                  activeDot={{ r: 7 }}
+                />
+                <Line 
+                  type="monotone" 
+                  dataKey="Homicide" 
+                  stroke="#ea580c" 
+                  strokeWidth={3}
+                  dot={{ fill: '#ea580c', r: 4 }}
+                  activeDot={{ r: 7 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="mt-6 bg-white rounded-xl shadow-lg p-6">
+          <p className="text-sm text-gray-600">
+            <strong>Data Source:</strong> CDC Multiple Cause of Death datafile | 
+            <strong className="ml-2">Note:</strong> Upload your full_data.csv file generated by the CDC_parser.R script for complete analysis
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default GunDeathsLineGraph;
+                                
