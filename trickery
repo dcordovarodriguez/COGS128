@@ -1,1 +1,186 @@
+import pandas as pd
+import matplotlib.pyplot as plt
 
+# Load the dataset
+file_path = "/mnt/data/full_data (1).csv"
+df = pd.read_csv(file_path)
+
+# Aggregate total gun deaths per year
+year_counts = df.groupby('year').size().reset_index(name='deaths')
+print(year_counts)
+
+#### Graph 1: Gun Deaths in the U.S. (2012-2014)
+
+plt.figure(figsize=(6, 4))
+plt.plot(year_counts['year'], year_counts['deaths'], marker='o')
+
+# Misleading y-axis: zoom in tightly instead of starting at 0
+y_min = year_counts['deaths'].min() - 50   # small margin below
+y_max = year_counts['deaths'].max() + 50   # small margin above
+plt.ylim(y_min, y_max)
+
+plt.title("Gun Deaths in the U.S. (2012–2014)")
+plt.xlabel("Year")
+plt.ylabel("Number of Deaths")
+
+# Add labels to make the “increase” feel dramatic
+for x, y in zip(year_counts['year'], year_counts['deaths']):
+    plt.text(x, y + 10, str(y), ha='center', fontsize=8)
+
+plt.tight_layout()
+plt.show()
+
+#### Graph 2: Gun Deaths Among White/Hispanic vs College-Educated Americans
+
+# Create combined White+Hispanic variable
+df['white_hisp'] = np.where((df['race'] == 'White') | (df['hispanic'] == 1), 1, 0)
+
+# Count White+Hispanic deaths per year
+wh_year = df[df['white_hisp'] == 1].groupby('year').size()
+
+# Count college-educated deaths per year
+# Education codes: 4 = BA, 5 = Graduate school
+college_year = df[df['education'].isin([4, 5])].groupby('year').size()
+
+fig, ax1 = plt.subplots(figsize=(6, 4))
+
+# Left axis: White + Hispanic deaths (large numbers)
+ax1.plot(wh_year.index, wh_year.values, marker='o')
+ax1.set_xlabel("Year")
+ax1.set_ylabel("White + Hispanic Deaths")
+
+# Right axis: college-educated deaths (very small numbers)
+ax2 = ax1.twinx()
+ax2.plot(college_year.index, college_year.values, marker='o')
+ax2.set_ylabel("College-Educated Victims")
+
+plt.title("Gun Deaths Among White/Hispanic vs College-Educated Americans")
+plt.tight_layout()
+plt.show()
+
+#### Graph 3: Gun Deaths Among White/Hispanic vs College-Educated Americans
+
+# Define White + Hispanic group
+df["white_hisp"] = (df["race"] == "White") | (df["race"] == "Hispanic")
+
+# Aggregate yearly counts
+years = [2012, 2013, 2014]
+
+wh_year = (
+    df[df["white_hisp"]]
+    .groupby("year")
+    .size()
+    .reindex(years, fill_value=0)
+)
+
+# College educated = BA+
+college_year = (
+    df[df["education"] == "BA+"]
+    .groupby("year")
+    .size()
+    .reindex(years, fill_value=0)
+)
+
+# --- Create cleaner dual-axis chart ---
+fig, ax1 = plt.subplots(figsize=(6,4))
+
+# Line 1: White + Hispanic deaths
+line1 = ax1.plot(
+    wh_year.index, wh_year.values, 
+    marker="o", linestyle="-", color="orange",
+    label="White + Hispanic deaths"
+)
+ax1.set_xlabel("Year")
+ax1.set_ylabel("White + Hispanic deaths", color="orange")
+ax1.tick_params(axis="y", labelcolor="orange")
+ax1.grid(True, axis="y", linestyle="--", alpha=0.4)
+
+# Line 2: College-educated deaths (BA+)
+ax2 = ax1.twinx()
+line2 = ax2.plot(
+    college_year.index, college_year.values, 
+    marker="s", linestyle="--", color="blue",
+    label="College-educated deaths"
+)
+ax2.set_ylabel("College-educated deaths", color="blue")
+ax2.tick_params(axis="y", labelcolor="blue")
+
+# Legend
+lines = line1 + line2
+labels = [l.get_label() for l in lines]
+ax1.legend(lines, labels, loc="upper left")
+
+plt.title("Gun Deaths: White + Hispanic vs College-Educated (2012–2014)")
+plt.tight_layout()
+plt.show()
+
+#### Graph 4: Gun Deaths Among White Victims vs College-Educated Americans
+
+# White-only victims
+df["is_white"] = df["race"] == "White"
+
+years = [2012, 2013, 2014]
+
+white_year = (
+    df[df["is_white"]]
+    .groupby("year")
+    .size()
+    .reindex(years, fill_value=0)
+)
+
+# College educated = BA+
+college_year = (
+    df[df["education"] == "BA+"]
+    .groupby("year")
+    .size()
+    .reindex(years, fill_value=0)
+)
+
+# Use a clean style
+plt.style.use("seaborn-v0_8")
+
+fig, ax1 = plt.subplots(figsize=(7, 4.5))
+
+# Line 1: White deaths (left axis)
+line1 = ax1.plot(
+    white_year.index, white_year.values,
+    marker="o", linestyle="-", linewidth=2,
+    color="#1f77b4",
+    label="White deaths"
+)
+ax1.set_xlabel("Year", fontsize=12)
+ax1.set_ylabel("White deaths", fontsize=12, color="#1f77b4")
+ax1.tick_params(axis="y", labelcolor="#1f77b4")
+ax1.grid(True, axis="both", linestyle="--", alpha=0.3)
+
+# Make sure x-axis only shows 2012, 2013, 2014
+ax1.set_xticks(years)
+ax1.set_xticklabels([str(y) for y in years])
+
+# Line 2: College-educated deaths (right axis)
+ax2 = ax1.twinx()
+line2 = ax2.plot(
+    college_year.index, college_year.values,
+    marker="s", linestyle="--", linewidth=2,
+    color="#d62728",
+    label="College-educated deaths"
+)
+ax2.set_ylabel("College-educated deaths", fontsize=12, color="#d62728")
+ax2.tick_params(axis="y", labelcolor="#d62728")
+
+# Legend centered below the plot
+lines = line1 + line2
+labels = [l.get_label() for l in lines]
+fig.legend(lines, labels, loc="lower center", ncol=2, frameon=False, fontsize=11)
+
+plt.title(
+    "Gun Deaths: White Victims vs College-Educated Victims (2012–2014)",
+    fontsize=14,
+    weight="bold",
+    pad=20,   # <-- more space between title and graph
+)
+
+# Leave room at bottom for legend
+plt.tight_layout(rect=(0, 0.12, 1, 1))
+
+plt.show()
