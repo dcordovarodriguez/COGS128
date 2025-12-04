@@ -1,1 +1,282 @@
+import pandas as pd
+import matplotlib.pyplot as plt
 
+#loading dataset that's in the same folder (not fourth or fifth)
+df = pd.read_csv("full_data.csv")
+
+#converting age to nu eric
+df["age"] = pd.to_numeric(df["age"], errors="coerce")
+
+#remove missing ages
+df = df.dropna(subset=["age"])
+
+# count deaths by age
+age_counts = df["age"].value_counts().sort_index()
+
+#plot
+plt.figure(figsize=(12,6))
+plt.plot(age_counts.index, age_counts.values, linewidth=2)
+
+plt.title("Gun Deaths by Age in the U.S")
+plt.xlabel("Age")
+plt.ylabel("Number of deaths")
+
+plt.grid(True)
+plt.tight_layout()
+plt.show() 
+
+#drop missing races:
+df = df.dropna(subset=["race"])
+race_counts = df["race"].value_counts()
+plt.figure(figsize=(10,6))
+plt.bar(race_counts.index, race_counts.values)
+
+plt.title("Gun Deaths by Race")
+plt.xlabel("Race")
+plt.ylabel("Number of Deaths")
+plt.grid(axis="y")
+plt.tight_layout()
+plt.show()
+
+#pie chart
+plt.figure(figsize=(8,8))
+plt.pie(race_counts, labels=race_counts.index, autopct="%1.1f%%", startangle=90)
+plt.title("Proportion of Gun Deaths by Race")
+plt.show()
+
+# bar chart - education level:
+education_map = {
+    1: "Less than High School",
+    2: "High School Graduate",
+    3: "Some College",
+    4: "College Degree",
+    5: "Graduate School"
+}
+df["education"] = df["education"].map(education_map)
+df = df.dropna(subset=["education"]) 
+edu_counts = df["education"].value_counts() 
+
+plt.figure(figsize=(10,6))
+plt.bar(edu_counts.index, edu_counts.values)
+
+plt.title("Gun Deaths by Education Level")
+plt.xlabel("Education Level")
+plt.ylabel("Number of Deaths")
+plt.xticks(rotation=45)
+plt.grid(axis="y")
+plt.tight_layout()
+plt.show()
+
+# pie chart - eduaction 
+plt.figure(figsize=(8,8))
+plt.pie(edu_counts, labels=edu_counts.index, autopct="%1.1f%%", startangle=90)
+plt.title("Proportion of Gun Deaths by Education Level")
+plt.show()
+
+
+# new new
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# 1. Load the CSV (put full_data.csv in the same folder as this script)
+df = pd.read_csv("full_data.csv")
+
+# 2. Keep only the races we care about
+races_to_plot = ["White", "Black", "Hispanic"]
+df = df[df["race"].isin(races_to_plot)]
+
+# 3. Count deaths per year per race
+# Each row is one death, so we just count rows
+deaths_by_year_race = df.groupby(["year", "race"]).size().reset_index(name="deaths")
+
+# 4. Pivot so we have one column per race
+pivot = deaths_by_year_race.pivot(index="year", columns="race", values="deaths")
+pivot = pivot.reindex(sorted(pivot.index))   # make sure years are sorted
+
+# 5. Compute total deaths per race (for legend labels)
+totals = df.groupby("race").size()
+
+# 6. Plot
+plt.figure(figsize=(10, 6))
+
+# Colors for each race
+colors = {
+    "White": "tab:blue",
+    "Black": "tab:red",
+    "Hispanic": "tab:green"
+}
+
+for race in races_to_plot:
+    y = pivot[race]
+    x = pivot.index
+
+    label = f"{race} (total deaths = {totals[race]:,})"
+    plt.plot(x, y, color=colors[race], linewidth=2.5, label=label)
+    plt.fill_between(x, y, 0, color=colors[race], alpha=0.15)
+
+# 7. Titles and labels
+plt.title("Gun-related deaths in the U.S. by race", fontsize=18, pad=15)
+plt.xlabel("Year", fontsize=12)
+plt.ylabel("Number of gun deaths", fontsize=12)
+
+plt.grid(True, axis="y", linestyle="--", alpha=0.5)
+plt.legend(title="Race", fontsize=10)
+plt.tight_layout()
+
+plt.show()
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Load the dataset
+df = pd.read_csv("full_data.csv")
+
+# Convert age and year to numeric
+df["age"] = pd.to_numeric(df["age"], errors="coerce")
+df["year"] = pd.to_numeric(df["year"], errors="coerce")
+
+# Filter age range 20–25 AND years 2012–2014
+filtered = df[
+    (df["age"] >= 20) &
+    (df["age"] <= 25) &
+    (df["year"].isin([2012, 2013, 2014]))
+]
+
+# Count gun deaths by year
+year_counts = filtered["year"].value_counts().sort_index()
+
+# --- Visualization ---
+plt.figure(figsize=(10, 6))
+plt.plot(year_counts.index, year_counts.values, marker="o", linewidth=3)
+
+plt.title("Gun Deaths (Ages 20–25) from 2012–2014")
+plt.xlabel("Year")
+plt.ylabel("Number of Gun Deaths")
+plt.grid(True)
+plt.xticks([2012, 2013, 2014])   # ensure clean axis ticks
+plt.tight_layout()
+plt.show()
+
+# next is education breakdown inlcuded with quantity of gun deaths in people aged 20-25 from 2012-2014
+import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+
+# Read the data
+df = pd.read_csv('full_data.csv')
+
+# Create age groups in 5-year increments
+def categorize_age(age):
+    if pd.isna(age):
+        return 'Unknown'
+    age = int(age)
+    if age < 5:
+        return '0-4'
+    elif age < 10:
+        return '5-9'
+    elif age < 15:
+        return '10-14'
+    elif age < 20:
+        return '15-19'
+    elif age < 25:
+        return '20-24'
+    elif age < 30:
+        return '25-29'
+    elif age < 35:
+        return '30-34'
+    elif age < 40:
+        return '35-39'
+    elif age < 45:
+        return '40-44'
+    elif age < 50:
+        return '45-49'
+    elif age < 55:
+        return '50-54'
+    elif age < 60:
+        return '55-59'
+    elif age < 65:
+        return '60-64'
+    elif age < 70:
+        return '65-69'
+    elif age < 75:
+        return '70-74'
+    elif age < 80:
+        return '75-79'
+    elif age < 85:
+        return '80-84'
+    else:
+        return '85+'
+
+df['age_group'] = df['age'].apply(categorize_age)
+
+# Filter out Unknown education and age
+df_clean = df[(df['education'].notna()) & (df['age_group'] != 'Unknown')].copy()
+
+# Define education order (from least to most education)
+education_order = ['Less than HS', 'HS/GED', 'Some college', 'BA+']
+df_clean['education'] = pd.Categorical(df_clean['education'], categories=education_order, ordered=True)
+
+# Define age group order
+age_order = ['0-4', '5-9', '10-14', '15-19', '20-24', '25-29', '30-34', '35-39', 
+             '40-44', '45-49', '50-54', '55-59', '60-64', '65-69', '70-74', 
+             '75-79', '80-84', '85+']
+
+# Create pivot table: age groups as rows, education as columns
+pivot_data = df_clean.groupby(['age_group', 'education']).size().unstack(fill_value=0)
+pivot_data = pivot_data.reindex(age_order).fillna(0)
+
+# Create the stacked horizontal bar chart
+fig, ax = plt.subplots(figsize=(14, 10))
+
+# Define colors for each education level
+colors = ['#e74c3c', '#f39c12', '#3498db', '#2ecc71']  # Red, Orange, Blue, Green
+
+# Create the stacked bars
+left = np.zeros(len(pivot_data))
+bars = []
+
+for idx, education_level in enumerate(education_order):
+    if education_level in pivot_data.columns:
+        bar = ax.barh(pivot_data.index, pivot_data[education_level], 
+                     left=left, label=education_level, color=colors[idx], 
+                     edgecolor='white', linewidth=0.5)
+        bars.append(bar)
+        left += pivot_data[education_level]
+
+# Customize the plot
+ax.set_xlabel('Number of Gun Deaths', fontsize=14, fontweight='bold')
+ax.set_ylabel('Age Group (years)', fontsize=14, fontweight='bold')
+ax.set_title('Gun Deaths by Age Group and Education Level (2012-2014)', 
+            fontsize=16, fontweight='bold', pad=20)
+
+# Add legend
+ax.legend(title='Education Level', loc='upper right', fontsize=11, 
+         title_fontsize=12, framealpha=0.95)
+
+# Add grid for easier reading
+ax.grid(axis='x', alpha=0.3, linestyle='--')
+ax.set_axisbelow(True)
+
+# Format x-axis
+ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, p: f'{int(x):,}'))
+
+# Tight layout
+plt.tight_layout()
+
+# Save the figure
+plt.savefig('gun_deaths_education_age_stacked.png', dpi=300, bbox_inches='tight')
+plt.show()
+
+# Print summary statistics
+print("\nSummary Statistics:")
+print(f"Total deaths analyzed: {len(df_clean):,}")
+print(f"\nDeaths by Education Level:")
+for edu in education_order:
+    count = df_clean[df_clean['education'] == edu].shape[0]
+    pct = (count / len(df_clean)) * 100
+    print(f"  {edu}: {count:,} ({pct:.1f}%)")
+
+print(f"\nTop 5 Age Groups by Deaths:")
+age_totals = pivot_data.sum(axis=1).sort_values(ascending=False)
+for age, count in age_totals.head(5).items():
+    print(f"  {age}: {int(count):,} deaths")
